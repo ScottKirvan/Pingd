@@ -95,7 +95,7 @@ See [`notes/dev/pingd-status-indicator-spec.md`](notes/dev/pingd-status-indicato
 ./gradlew test    # unit tests only
 ```
 
-Requires a local Android SDK (`compileSdk`/`targetSdk` 36, `minSdk` 34) —
+Requires a local Android SDK (`compileSdk` 37.2, `targetSdk` 36, `minSdk` 34) —
 install it via Android Studio or the standalone command-line tools, then
 either set `ANDROID_HOME`/`ANDROID_SDK_ROOT` or add a `local.properties`
 file at the repo root with `sdk.dir=/path/to/sdk` (gitignored — it's
