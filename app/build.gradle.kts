@@ -5,7 +5,12 @@ plugins {
 
 android {
     namespace = "com.bojustudio.pingd.app"
-    compileSdk = 37
+    // Compose BOM 2026.11.01+ (Compose 1.13) requires compileSdk 37.1 or later.
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
 
     defaultConfig {
         applicationId = "com.bojustudio.pingd"
