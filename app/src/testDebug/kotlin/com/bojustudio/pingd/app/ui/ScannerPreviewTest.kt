@@ -1,7 +1,7 @@
 package com.bojustudio.pingd.app.ui
 
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import com.bojustudio.pingd.app.R
 import com.bojustudio.pingd.app.state.PingdIconDisplay

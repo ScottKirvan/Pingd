@@ -26,6 +26,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -278,17 +279,20 @@ fun SettingsScreen(
                     // on the persisted value so an external change (e.g. a future reset action)
                     // is reflected, without a live drag being clobbered by an unrelated
                     // recomposition in between.
-                    var sliderPosition by remember(preferences.stepDelayMs) {
-                        mutableStateOf(preferences.stepDelayMs.toFloat())
+                    val stepDelaySlider = remember(preferences.stepDelayMs) {
+                        SliderState(
+                            value = preferences.stepDelayMs.toFloat(),
+                            trackRange = PingdPreferences.STEP_DELAY_RANGE_MS.first.toFloat()..
+                                PingdPreferences.STEP_DELAY_RANGE_MS.last.toFloat(),
+                        )
                     }
+                    val sliderPosition = stepDelaySlider.value
                     Slider(
-                        value = sliderPosition,
-                        onValueChange = { sliderPosition = it },
+                        state = stepDelaySlider,
+                        onValueChange = { stepDelaySlider.value = it },
                         onValueChangeFinished = {
-                            applyChange { repository.setStepDelayMs(sliderPosition.toLong()) }
+                            applyChange { repository.setStepDelayMs(stepDelaySlider.value.toLong()) }
                         },
-                        valueRange = PingdPreferences.STEP_DELAY_RANGE_MS.first.toFloat()..
-                            PingdPreferences.STEP_DELAY_RANGE_MS.last.toFloat(),
                         enabled = controlsEnabled,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -318,25 +322,28 @@ fun SettingsScreen(
                     // Same local-drag-position pattern as the pacing slider above, and for the
                     // same reason: committing mid-drag would lock the panel for the whole
                     // gesture rather than for its result.
-                    var windowSliderMinutes by remember(preferences.historyWindowMs) {
-                        mutableStateOf(historyWindowMinutes(preferences.historyWindowMs).toFloat())
+                    val windowSlider = remember(preferences.historyWindowMs) {
+                        SliderState(
+                            value = historyWindowMinutes(preferences.historyWindowMs).toFloat(),
+                            // Whole minutes only: the slider's own step count, rather than
+                            // rounding an arbitrary float afterwards, is what makes the value
+                            // under the thumb and the value that gets persisted the same number.
+                            steps = HISTORY_WINDOW_SLIDER_STEPS,
+                            trackRange = HISTORY_WINDOW_MINUTES_RANGE,
+                        )
                     }
+                    val windowSliderMinutes = windowSlider.value
                     Slider(
-                        value = windowSliderMinutes,
-                        onValueChange = { windowSliderMinutes = it },
+                        state = windowSlider,
+                        onValueChange = { windowSlider.value = it },
                         onValueChangeFinished = {
                             applyChange {
                                 repository.setHistoryWindowMs(
-                                    windowSliderMinutes.roundToInt() *
+                                    windowSlider.value.roundToInt() *
                                         PingdPreferences.HISTORY_WINDOW_STEP_MS,
                                 )
                             }
                         },
-                        valueRange = HISTORY_WINDOW_MINUTES_RANGE,
-                        // Whole minutes only: the slider's own step count, rather than rounding
-                        // an arbitrary float afterwards, is what makes the value under the
-                        // thumb and the value that gets persisted the same number.
-                        steps = HISTORY_WINDOW_SLIDER_STEPS,
                         enabled = controlsEnabled,
                         modifier = Modifier
                             .fillMaxWidth()
